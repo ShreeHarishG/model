@@ -1,0 +1,31 @@
+[
+  {
+    "id": "cam-76285f51",
+    "name": "Test 1",
+    "source": "W:\\Tfrenzy\\model\\human_detection\\MILL_01_FORMING_SECTION_PIPE_PLANT_20260714163557_20260714164037_871828.mp4",
+    "transport": "tcp",
+    "fps": 10,
+    "tracker": "botsort_cctv.yaml",
+    "snapshot": "W:\\Tfrenzy\\model\\human_detection\\outputs\\snapshots\\cam-76285f51.jpg",
+    "zones": [],
+    "lines": [],
+    "services": {
+      "person_detection": {
+        "enabled": true,
+        "conf": 0.5,
+        "zones": []
+      },
+      "intrusion_detection": {
+        "enabled": false,
+        "conf": 0.5,
+        "zones": [],
+        "dwell_sec": 1.0
+      },
+      "line_crossing": {
+        "enabled": false,
+        "conf": 0.5,
+        "lines": []
+      }
+    }
+  }
+]

@@ -1,0 +1,33 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node / Electron
+*/desktop/node_modules/
+node_modules/
+
+# Datasets & raw downloads
+_datasets/
+*/dataset/
+*/datasets/
+*/train/
+*/valid/
+*/test/
+*/backups/
+_raw/
+*.zip
+*.tar.gz
+*.cache
+
+# Training runs, weights, and generated outputs
+*/runs/
+*/outputs/
+*.pt
+*.onnx
+*.engine
+.DS_Store
+Thumbs.db

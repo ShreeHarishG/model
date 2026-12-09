@@ -1,0 +1,27 @@
+{
+  "task": "human_detection_cctv",
+  "classes": {
+    "0": "person"
+  },
+  "base_model": "yolo11n.pt",
+  "data_yaml": "W:\\Tfrenzy\\model\\human_detection\\data.yaml",
+  "run_dir": "W:\\Tfrenzy\\model\\human_detection\\runs\\detect\\yolo11n_widerperson_cctv_960",
+  "best_weights": "W:\\Tfrenzy\\model\\human_detection\\models\\best.pt",
+  "imgsz": 960,
+  "epochs_requested": 10,
+  "batch_config": 0.8,
+  "fraction": 1.0,
+  "device": "0",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "total_vram_gb": 6.0,
+  "peak_allocated_vram_gb": 4.44,
+  "training_seconds": 16621.9,
+  "val_metrics": {
+    "epochs_completed": 10,
+    "best_epoch": 9,
+    "precision": 0.7927,
+    "recall": 0.6084,
+    "mAP50": 0.7233,
+    "mAP50_95": 0.428
+  }
+}

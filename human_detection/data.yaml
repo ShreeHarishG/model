@@ -1,0 +1,8 @@
+path: W:/Tfrenzy/model/_datasets/widerperson_human
+train: train/images
+val: valid/images
+test: test/images
+nc: 1
+names:
+  0: person
+source_dataset: WiderPerson (Roboflow widerperson-2siwn, merged to single-class person)

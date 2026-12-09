@@ -1,0 +1,59 @@
+dataset:
+  dataset_root: "../_datasets/widerperson_human"
+  data_yaml: "data.yaml"
+  min_norm: 0.001
+
+training:
+  base_model: "yolo11n.pt"
+  epochs: 40
+  patience: 10
+  imgsz: 960
+  batch: 0.85
+  workers: 4
+  amp: true
+  cache: false
+  lr0: 0.005
+  lrf: 0.01
+  cos_lr: true
+  weight_decay: 0.0005
+  mosaic: 1.0
+  close_mosaic: 10
+  scale: 0.6
+  translate: 0.1
+  degrees: 5.0
+  perspective: 0.0005
+  fliplr: 0.5
+  erasing: 0.2
+  hsv_h: 0.015
+  hsv_s: 0.6
+  hsv_v: 0.4
+  max_det: 300
+  device: "0"
+  run_name: "yolo11n_widerperson_cctv_960"
+
+evaluation:
+  imgsz: 960
+  conf: 0.001
+  iou: 0.6
+  vis_conf: 0.35
+  max_det: 300
+  device: "0"
+
+tracking:
+  tracker: "botsort_cctv.yaml"
+  conf: 0.32
+  iou: 0.5
+  imgsz: 960
+  sliced: true
+  slice_size: 640
+  slice_overlap: 0.25
+  track_buffer: 60
+  trail_len: 25
+  default_dwell_sec: 1.0
+
+export:
+  imgsz: 960
+  opset: 17
+  simplify: true
+  dynamic: false
+  half: false
