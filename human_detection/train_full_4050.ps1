@@ -13,14 +13,14 @@ $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ProjectRoot
 
 $LocalVenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
-$SharedCudaPython = "W:\Tfrenzy\zbehaviour detection\venv\Scripts\python.exe"
+$UniversalVenvPython = "W:\venv\Scripts\python.exe"
 
 if (Test-Path $LocalVenvPython) {
     $Python = $LocalVenvPython
-} elseif (Test-Path $SharedCudaPython) {
-    $Python = $SharedCudaPython
+} elseif (Test-Path $UniversalVenvPython) {
+    $Python = $UniversalVenvPython
 } else {
-    throw "CUDA Python environment not found at '$LocalVenvPython' or '$SharedCudaPython'."
+    throw "CUDA Python environment not found at '$LocalVenvPython' or '$UniversalVenvPython'."
 }
 
 Write-Host "[RTX 4050 Training] Python: $Python"

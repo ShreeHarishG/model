@@ -24,7 +24,7 @@ function resolvePythonExe() {
     ? [
         path.join(ROOT_DIR, ".venv", "Scripts", "python.exe"),
         path.join(ROOT_DIR, "venv", "Scripts", "python.exe"),
-        "W:\\Tfrenzy\\zbehaviour detection\\venv\\Scripts\\python.exe",
+        "W:\\venv\\Scripts\\python.exe",
         "python",
       ]
     : [

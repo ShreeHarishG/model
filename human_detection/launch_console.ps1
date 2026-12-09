@@ -9,7 +9,7 @@ Set-Location $ProjectRoot
 
 $LocalVenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
 $AltVenvPython = Join-Path $ProjectRoot "venv\Scripts\python.exe"
-$SharedDevPython = "W:\Tfrenzy\zbehaviour detection\venv\Scripts\python.exe"
+$UniversalVenvPython = "W:\venv\Scripts\python.exe"
 
 function Resolve-BootstrapPython {
     foreach ($cmd in @("python", "python3", "py")) {
@@ -26,8 +26,8 @@ if (Test-Path $LocalVenvPython) {
     $PythonExe = $LocalVenvPython
 } elseif (Test-Path $AltVenvPython) {
     $PythonExe = $AltVenvPython
-} elseif ((-not $ForceSetup) -and (Test-Path $SharedDevPython)) {
-    $PythonExe = $SharedDevPython
+} elseif ((-not $ForceSetup) -and (Test-Path $UniversalVenvPython)) {
+    $PythonExe = $UniversalVenvPython
 } else {
     $SysPy = Resolve-BootstrapPython
     Write-Host "[setup] Creating virtual environment at $ProjectRoot\.venv ..."

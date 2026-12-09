@@ -67,13 +67,13 @@ chmod +x launch_console.sh
 
 ## Quickstart (Dev Workspace)
 
-Reusing the shared CUDA 12.4 environment (`W:\Tfrenzy\zbehaviour detection\venv\Scripts\python.exe`):
+Reusing the universal PyTorch CUDA 12.4 environment (`W:\venv\Scripts\python.exe`):
 
 ```powershell
 cd W:\Tfrenzy\model\human_detection
 
 # 1. Run standalone Python script (no Electron/FastAPI required)
-& "W:\Tfrenzy\zbehaviour detection\venv\Scripts\python.exe" run_human_detection.py --source path\to\video.mp4 --show
+& "W:\venv\Scripts\python.exe" run_human_detection.py --source path\to\video.mp4 --show
 
 # 2. Launch Electron Video Analytics Console (YOLO11 + BoT-SORT + Zones/Lines)
 .\launch_console.ps1
@@ -82,5 +82,5 @@ cd W:\Tfrenzy\model\human_detection
 .\train_full_4050.ps1
 
 # 4. Benchmark ByteTrack/BoT-SORT tracking + zone/line counts on a video or test image sequence
-& "W:\Tfrenzy\zbehaviour detection\venv\Scripts\python.exe" scripts\evaluate_tracking.py --source ..\_datasets\widerperson_human\test\images --max-frames 30
+& "W:\venv\Scripts\python.exe" scripts\evaluate_tracking.py --source ..\_datasets\widerperson_human\test\images --max-frames 30
 ```

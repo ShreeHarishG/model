@@ -1,0 +1,8 @@
+path: W:/Tfrenzy/model/_datasets/face_shield
+train: train/images
+val: valid/images
+test: test/images
+nc: 1
+names:
+  0: Face Shield
+source_dataset: Roboflow face-shield v1 (charles-flora-oscw5/face-shield, 955 images)

@@ -1,0 +1,27 @@
+{
+  "task": "face_shield_detection",
+  "classes": {
+    "0": "Face Shield"
+  },
+  "base_model": "yolo11n.pt",
+  "data_yaml": "W:\\Tfrenzy\\model\\face_shield_detection\\data.yaml",
+  "run_dir": "W:\\Tfrenzy\\model\\face_shield_detection\\runs\\detect\\yolo11n_face_shield_640",
+  "best_weights": "W:\\Tfrenzy\\model\\face_shield_detection\\models\\best.pt",
+  "imgsz": 640,
+  "epochs_requested": 80,
+  "batch_config": 0.75,
+  "fraction": 1.0,
+  "device": "0",
+  "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "total_vram_gb": 6.0,
+  "peak_allocated_vram_gb": 3.25,
+  "training_seconds": 112.2,
+  "val_metrics": {
+    "epochs_completed": 80,
+    "best_epoch": 70,
+    "precision": 0.9812,
+    "recall": 0.9005,
+    "mAP50": 0.9738,
+    "mAP50_95": 0.6527
+  }
+}
