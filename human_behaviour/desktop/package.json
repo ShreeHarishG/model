@@ -1,0 +1,15 @@
+{
+  "name": "human-behaviour-console",
+  "version": "1.0.0",
+  "description": "Electron Video Analytics Console for Human Safety & Behaviour (HUM-01 .. HUM-05)",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "node launch.js",
+    "dev": "node launch.js --dev",
+    "smoke": "node launch.js --smoke-check"
+  },
+  "devDependencies": {
+    "electron": "35.0.0"
+  }
+}

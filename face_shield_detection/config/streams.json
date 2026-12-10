@@ -1,0 +1,108 @@
+[
+  {
+    "id": "grinding-bay-1",
+    "name": "Grinding Bay 1",
+    "source": "rtsp://admin:pass@192.168.1.64:554/Streaming/Channels/101",
+    "transport": "tcp",
+    "fps": 10,
+    "tracker": "botsort_cctv.yaml",
+    "two_stage": true,
+    "sliced": false,
+    "snapshot": null,
+    "zones": [
+      {
+        "id": "ppe-zone",
+        "name": "PPE Required Zone",
+        "color": "#facc15",
+        "points": [
+          [
+            0.14,
+            0.15
+          ],
+          [
+            0.86,
+            0.15
+          ],
+          [
+            0.86,
+            0.9
+          ],
+          [
+            0.14,
+            0.9
+          ]
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "id": "entry-line",
+        "name": "Entry line",
+        "color": "#38bdf8",
+        "points": [
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.85
+          ]
+        ]
+      }
+    ],
+    "services": {
+      "shield_detection": {
+        "enabled": true,
+        "conf": 0.45,
+        "zones": []
+      },
+      "compliance_zone": {
+        "enabled": true,
+        "conf": 0.45,
+        "zones": [
+          "ppe-zone"
+        ],
+        "dwell_sec": 1.0
+      },
+      "line_crossing": {
+        "enabled": false,
+        "conf": 0.45,
+        "lines": [
+          "entry-line"
+        ]
+      }
+    }
+  },
+  {
+    "id": "shop-floor-cam-2",
+    "name": "Shop Floor Cam 2",
+    "source": "rtsp://192.168.1.71:554/live/ch0",
+    "transport": "tcp",
+    "fps": 10,
+    "tracker": "botsort_cctv.yaml",
+    "two_stage": true,
+    "sliced": true,
+    "snapshot": null,
+    "zones": [],
+    "lines": [],
+    "services": {
+      "shield_detection": {
+        "enabled": true,
+        "conf": 0.45,
+        "zones": []
+      },
+      "compliance_zone": {
+        "enabled": false,
+        "conf": 0.45,
+        "zones": [],
+        "dwell_sec": 1.0
+      },
+      "line_crossing": {
+        "enabled": false,
+        "conf": 0.45,
+        "lines": []
+      }
+    }
+  }
+]

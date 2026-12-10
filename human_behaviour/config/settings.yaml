@@ -1,0 +1,35 @@
+project:
+  name: human_behaviour
+  task: Human Safety & Behaviour (HUM-01..05)
+
+inference:
+  person_imgsz: 640
+  person_cctv_imgsz: 960
+  pose_imgsz: 640
+  phone_imgsz: 416
+  fall_imgsz: 640
+  device: ""
+  tracker: botsort_cctv.yaml
+  person_conf: 0.32
+  coco_person_conf: 0.38
+  slice_size: 640
+  slice_overlap: 0.25
+  trail_len: 25
+
+man_down:
+  torso_tilt_deg: 58.0
+  aspect_ratio: 1.12
+  immobility_sec: 2.0
+  immobility_max_speed_px: 18.0
+  max_walk_speed_px: 65.0
+
+mobile_phone:
+  conf: 0.32
+  dwell_sec: 1.5
+  roi_padding: 0.15
+  wrist_ear_ratio: 0.55
+  neck_pitch_deg: 28.0
+  suppress_when_fallen: true
+
+zone_intrusion:
+  dwell_sec: 1.0

@@ -117,6 +117,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     metrics_dict = val_res.results_dict if hasattr(val_res, "results_dict") else {}
 
     tp_tot = fp_tot = fn_tot = 0
+    neg_images = 0
+    neg_fp_images = 0
+    neg_fp_boxes = 0
     latencies_ms: List[float] = []
     for img_path in test_images:
         frame = cv2.imread(str(img_path))
@@ -133,6 +136,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         tp_tot += tp
         fp_tot += fp
         fn_tot += fn
+        if len(gt_boxes) == 0:
+            neg_images += 1
+            if len(pred_boxes) > 0:
+                neg_fp_images += 1
+                neg_fp_boxes += int(len(pred_boxes))
 
     prec_op = tp_tot / max(1, tp_tot + fp_tot)
     rec_op = tp_tot / max(1, tp_tot + fn_tot)
@@ -158,6 +166,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "recall": round(rec_op, 4),
             "f1": round(f1_op, 4),
         },
+        "negative_split_audit": {
+            "negative_images": neg_images,
+            "images_with_false_positive": neg_fp_images,
+            "total_false_positive_boxes": neg_fp_boxes,
+            "false_positive_rate": round(neg_fp_images / max(1, neg_images), 4) if neg_images else 0.0,
+        },
         "mean_inference_ms": round(statistics.fmean(latencies_ms), 2) if latencies_ms else 0.0,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -169,6 +183,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         f"Op@conf={args.conf}: P={prec_op:.4f} R={rec_op:.4f} F1={f1_op:.4f} "
         f"({report['mean_inference_ms']:.2f} ms/img)"
     )
+    if neg_images:
+        print(
+            f"[eval] Negative bare-face/person split: FP on {neg_fp_images}/{neg_images} images "
+            f"({report['negative_split_audit']['false_positive_rate']*100:.1f}%)"
+        )
     print(f"[eval] Saved -> {args.out}")
     return 0
 

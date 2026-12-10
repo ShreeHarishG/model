@@ -1,44 +1,56 @@
-# Face Shield Detection — YOLOv11 PPE Training & Inference
+# Face Shield PPE Detection — Analytics Engine & Electron Console
 
-Dedicated project folder under `W:\Tfrenzy\model\face_shield_detection\` using the Roboflow `face-shield` v1 dataset organized at `../_datasets/face_shield/`.
-
-## Dataset Summary (`_datasets/face_shield`)
-- **Classes**: `1` (`0: Face Shield`)
-- **Splits**: `train` (`659` images), `valid` (`193` images), `test` (`103` images) — `955` images total (`1,038` bounding boxes)
+Self-contained pipeline for **PPE Face Shield Detection & Compliance**:
+- **Two-Stage Detector** (`src/detector.py`): Stage 1 detects workers (`models/person_cctv.pt` + `models/person_coco.pt`), Stage 2 inspects portrait-safe head/upper-body ROIs with `models/best.pt` (`YOLO11n`, `imgsz=640`)
+- **PPE Tracking & Zone Analytics** (`src/analytics_engine.py`): BoT-SORT (`botsort_cctv.yaml`, default) / ByteTrack (`bytetrack_cctv.yaml`) tracking with Mandatory Shield Zone violation alerts, dwell timer, and In/Out line counters
+- **Desktop App**: Electron Face Shield PPE Console (`desktop/`) backed by FastAPI (`backend/server.py`)
 
 ## Folder Structure
 ```text
 face_shield_detection/
-├── config/settings.yaml             # Training (YOLO11n, 640px, AutoBatch 0.75) & eval settings
-├── data.yaml                        # Dataset manifest pointing to W:/Tfrenzy/model/_datasets/face_shield
-├── models/                          # Trained weights (best.pt, best.onnx, model_metadata.json)
-├── outputs/                         # Dataset audit, test eval, ONNX parity, sample predictions
+├── backend/server.py                  # FastAPI RTSP / Video / Webcam inference & stream manager
+├── config/
+│   ├── botsort_cctv.yaml              # CCTV-tuned BoT-SORT tracker config
+│   ├── bytetrack_cctv.yaml            # CCTV-tuned ByteTrack tracker config
+│   └── settings.yaml                  # Training, evaluation, tracking, and ONNX export settings
+├── desktop/                           # Electron Face Shield PPE Console UI
+├── models/
+│   ├── best.pt & best.onnx            # Retrained Face Shield detector (balanced pos + neg)
+│   ├── person_cctv.pt                 # Bundled Stage 1 CCTV worker detector
+│   ├── person_coco.pt                 # Bundled Stage 1 close-up person detector
+│   └── model_metadata.json            # Training summary & metrics
 ├── scripts/
-│   ├── common.py                    # Shared config, dataset path, and CUDA device helpers
-│   ├── audit_dataset.py             # Validate splits, box bounds, and scale distribution
-│   ├── train_yolo11.py              # CUDA + AMP + AutoBatch YOLO11 training on RTX 4050
-│   ├── evaluate_detector.py         # Held-out test evaluation (mAP@50, mAP@50-95, P/R/F1)
-│   ├── export_onnx.py               # ONNX export + ONNX Runtime box-IoU verification
-│   └── predict_sample.py            # Annotated test image inference
-├── src/detector.py                  # Shared full-frame & batched tiled CCTV FaceShieldDetector
-├── requirements.txt                 # Runtime/training Python dependencies
-├── run_face_shield_detection.py     # Standalone runner for images, videos, RTSP, or webcam (0)
-└── train_4050.ps1                   # One-click audit -> CUDA train -> test eval -> ONNX export
+│   ├── common.py                      # Shared config, dataset path, and CUDA device helpers
+│   ├── prepare_negative_dataset.py    # Build balanced pos + human-ROI neg dataset
+│   ├── audit_dataset.py               # Validate splits, box bounds, and scale distribution
+│   ├── train_yolo11.py                # CUDA + AMP + AutoBatch YOLO11 training on RTX 4050
+│   ├── evaluate_detector.py           # Test evaluation + bare-face negative FP rate
+│   ├── export_onnx.py                 # ONNX export + ONNX Runtime box-IoU verification
+│   ├── package_submission.py          # Build standalone distribution folder
+│   └── predict_sample.py              # Annotated test image inference
+├── src/
+│   ├── detector.py                    # TwoStageFaceShieldDetector & FaceShieldDetector
+│   └── analytics_engine.py            # BoT-SORT/ByteTrack + PPE zone violations + line crossing
+├── data.yaml                          # Points to ../_datasets/face_shield_balanced
+├── launch_console.ps1                 # Windows auto-setup (.venv + npm) & Electron launcher
+├── launch_console.sh                  # Linux/macOS auto-setup (.venv + npm) & Electron launcher
+├── requirements.txt                   # Runtime/training Python dependencies
+├── run_face_shield_detection.py       # Standalone CLI video/RTSP/webcam runner
+└── train_4050.ps1                     # One-click audit -> CUDA train -> test eval -> ONNX export
 ```
 
-## Quickstart (RTX 4050 CUDA)
+## Run Standalone (`face_shield_detection_submission/` on Another System)
 
-Using the universal PyTorch CUDA virtual environment (`W:\venv\Scripts\python.exe`):
+Prerequisites: **Python 3.10–3.12** and **Node.js 18+**.
 
 ```powershell
-cd W:\Tfrenzy\model\face_shield_detection
+cd face_shield_detection_submission
 
-# 1. Full pipeline: audit dataset + 80-epoch RTX 4050 training + test eval + ONNX export
-.\train_4050.ps1
+# Launch Electron Face Shield PPE Console (auto-creates .venv & installs Electron on first run)
+.\launch_console.ps1
 
-# 2. Custom epoch count or model variant (e.g., yolo11s.pt or yolo11m.pt)
-.\train_4050.ps1 -Epochs 100 -Model yolo11n.pt
-
-# 3. Run trained model on an image, video, RTSP stream, or webcam (0)
+# Or run standalone CLI on a video / webcam:
 & "W:\venv\Scripts\python.exe" run_face_shield_detection.py --source path\to\video.mp4 --save outputs\shield_out.mp4 --show
 ```
+
+(On Linux/macOS: `chmod +x launch_console.sh && ./launch_console.sh`.)

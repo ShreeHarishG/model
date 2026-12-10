@@ -1,0 +1,96 @@
+[
+  {
+    "id": "cam-c7efae18",
+    "name": "est 1",
+    "source": "W:\\Tfrenzy\\model\\test.mp4",
+    "transport": "tcp",
+    "fps": 24,
+    "tracker": "botsort_cctv.yaml",
+    "sliced": true,
+    "snapshot": null,
+    "zones": [],
+    "lines": [],
+    "services": {
+      "human_detection": {
+        "enabled": true,
+        "conf": 0.35,
+        "zones": []
+      },
+      "tracking": {
+        "enabled": true
+      },
+      "man_down": {
+        "enabled": true,
+        "dwell_sec": 2
+      },
+      "mobile_phone": {
+        "enabled": true,
+        "conf": 0.15,
+        "zones": [],
+        "dwell_sec": 0
+      },
+      "zone_intrusion": {
+        "enabled": true,
+        "conf": 0.35,
+        "zones": [],
+        "dwell_sec": 1
+      },
+      "line_crossing": {
+        "enabled": false,
+        "conf": 0.35,
+        "lines": []
+      },
+      "fall_detection": {
+        "enabled": true,
+        "conf": 0.6
+      }
+    }
+  },
+  {
+    "id": "cam-2a476cf7",
+    "name": "fall detection",
+    "source": "C:\\Users\\shree\\Downloads\\fall5 1.mp4",
+    "transport": "tcp",
+    "fps": 10,
+    "tracker": "botsort_cctv.yaml",
+    "sliced": false,
+    "snapshot": null,
+    "zones": [],
+    "lines": [],
+    "services": {
+      "human_detection": {
+        "enabled": true,
+        "conf": 0.45,
+        "zones": []
+      },
+      "tracking": {
+        "enabled": true
+      },
+      "man_down": {
+        "enabled": true,
+        "dwell_sec": 1
+      },
+      "mobile_phone": {
+        "enabled": true,
+        "conf": 0.3,
+        "zones": [],
+        "dwell_sec": 1.5
+      },
+      "zone_intrusion": {
+        "enabled": false,
+        "conf": 0.45,
+        "zones": [],
+        "dwell_sec": 1
+      },
+      "line_crossing": {
+        "enabled": false,
+        "conf": 0.45,
+        "lines": []
+      },
+      "fall_detection": {
+        "enabled": true,
+        "conf": 0.6
+      }
+    }
+  }
+]

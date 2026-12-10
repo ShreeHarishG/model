@@ -1,0 +1,9 @@
+# CCTV-tuned ByteTrack config for HUM-01 / HUM-02 tracking
+
+tracker_type: bytetrack
+track_high_thresh: 0.30
+track_low_thresh: 0.10
+new_track_thresh: 0.32
+track_buffer: 60
+match_thresh: 0.80
+fuse_score: True

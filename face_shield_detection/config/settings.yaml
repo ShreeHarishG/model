@@ -1,10 +1,10 @@
 project:
   name: face_shield_detection
-  task: PPE Face Shield Detection
+  task: PPE Face Shield Detection & Compliance
 
 training:
   base_model: yolo11n.pt
-  run_name: yolo11n_face_shield_640
+  run_name: yolo11n_face_shield_balanced_640
   epochs: 80
   patience: 20
   imgsz: 640
@@ -16,7 +16,6 @@ training:
   lrf: 0.01
   cos_lr: true
   weight_decay: 0.0005
-  # Tuned for transparent/reflective PPE visors across varied head angles & distances
   mosaic: 1.0
   close_mosaic: 10
   mixup: 0.1
@@ -34,10 +33,19 @@ training:
 evaluation:
   imgsz: 640
   conf: 0.25
-  vis_conf: 0.35
+  vis_conf: 0.45
   iou: 0.6
   max_det: 100
   device: "0"
+
+tracking:
+  tracker: botsort_cctv.yaml
+  person_imgsz: 640
+  person_cctv_imgsz: 960
+  shield_imgsz: 640
+  person_conf: 0.30
+  shield_conf: 0.45
+  trail_len: 25
 
 export:
   imgsz: 640

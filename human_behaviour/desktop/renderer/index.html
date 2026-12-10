@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:*; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>Human Safety &amp; Behaviour Console (HUM-01 .. HUM-05)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="title-row">
+        <h1>Human Safety &amp; Behaviour</h1>
+        <span id="healthBadge" class="badge">Connecting…</span>
+      </div>
+      <div id="streamSummary" class="subtitle">0 streams · 0 running</div>
+    </div>
+    <div class="topbar-actions">
+      <button id="startAllBtn" class="btn btn-primary">Start all</button>
+      <button id="stopAllBtn" class="btn btn-secondary">Stop all</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Streams -->
+    <aside class="panel panel-left">
+      <div class="panel-header">Streams</div>
+      <div id="streamList" class="stream-list"></div>
+
+      <div class="add-stream-box">
+        <div class="section-title">Add stream (RTSP / Video / Webcam)</div>
+        <label class="field-label" for="newStreamName">Name</label>
+        <input id="newStreamName" class="input" type="text" placeholder="Assembly Line 1" />
+
+        <label class="field-label" for="newStreamSource">RTSP URL / Video file / Webcam (0)</label>
+        <div class="input-with-btn">
+          <input id="newStreamSource" class="input" type="text" placeholder="rtsp://user:pass@192.168.1.20:554/stream" />
+          <button id="browseNewSourceBtn" class="btn btn-ghost btn-sm" title="Browse local video">File</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="newStreamTransport">Transport</label>
+            <select id="newStreamTransport" class="input">
+              <option value="tcp">tcp</option>
+              <option value="udp">udp</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="newStreamTracker">Tracker</label>
+            <select id="newStreamTracker" class="input">
+              <option value="botsort_cctv.yaml">BoT-SORT CCTV</option>
+              <option value="bytetrack_cctv.yaml">ByteTrack CCTV</option>
+              <option value="botsort.yaml">BoT-SORT Default</option>
+              <option value="bytetrack.yaml">ByteTrack Default</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="addStreamBtn" class="btn btn-primary btn-full">Add stream</button>
+        <p class="hint">Supports RTSP IP cameras, local .mp4 videos, image folders, or webcam index 0.</p>
+      </div>
+    </aside>
+
+    <!-- Center Column: Canvas & Stream Controls -->
+    <section class="panel panel-center">
+      <div class="stream-bar">
+        <div class="field-group grow-sm">
+          <label class="field-label" for="editName">Name</label>
+          <input id="editName" class="input" type="text" />
+        </div>
+        <div class="field-group grow-lg">
+          <label class="field-label" for="editSource">RTSP URL / Video / Cam</label>
+          <div class="input-with-btn">
+            <input id="editSource" class="input" type="text" />
+            <button id="browseEditSourceBtn" class="btn btn-ghost btn-sm">File</button>
+          </div>
+        </div>
+        <div class="field-group w-sm">
+          <label class="field-label" for="editTransport">Transport</label>
+          <select id="editTransport" class="input">
+            <option value="tcp">tcp</option>
+            <option value="udp">udp</option>
+          </select>
+        </div>
+        <div class="field-group w-xs">
+          <label class="field-label" for="editFps">FPS</label>
+          <input id="editFps" class="input" type="number" min="1" max="30" value="10" />
+        </div>
+        <div class="field-group align-end">
+          <button id="toggleServiceBtn" class="btn btn-primary">Start service</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span id="streamStatusPill" class="status-pill stopped">Stopped · TCP · 10 fps</span>
+        <button id="toolPolygonBtn" class="btn btn-tool">Polygon</button>
+        <button id="toolRectBtn" class="btn btn-tool">Rectangle</button>
+        <button id="toolLineBtn" class="btn btn-tool">Line</button>
+        <input id="shapeNameInput" class="input input-inline" type="text" placeholder="Shape name (auto)" />
+        <button id="finishShapeBtn" class="btn btn-secondary btn-sm hidden">Finish</button>
+        <button id="undoPointBtn" class="btn btn-secondary btn-sm">Undo point</button>
+        <button id="cancelDrawBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="uploadSnapshotBtn" class="btn btn-secondary btn-sm">Upload snapshot</button>
+        <button id="grabSnapshotBtn" class="btn btn-secondary btn-sm">Grab frame</button>
+        <button id="resetCountsBtn" class="btn btn-secondary btn-sm">Reset counts</button>
+        <button id="deleteStreamBtn" class="btn btn-danger btn-sm">Delete stream</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="sceneCanvas" width="960" height="540"></canvas>
+      </div>
+      <div id="canvasHint" class="canvas-hint">
+        Toggle features in the right panel to enable/disable models for this stream. Draw zones/lines as needed.
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <span class="metric-label">People / Unique</span>
+          <span id="mPeople" class="metric-val">0 / 0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Man Down / Fall</span>
+          <span id="mManDown" class="metric-val warn">0 · Fall:0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Phone Usage</span>
+          <span id="mPhone" class="metric-val warn">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Intrusion / In-Out</span>
+          <span id="mZoneLine" class="metric-val">0 · 0/0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Live FPS</span>
+          <span id="mFps" class="metric-val">0.0</span>
+        </div>
+      </div>
+
+      <div id="eventsBar" class="events-bar">
+        <span class="events-title">Recent alerts:</span>
+        <div id="eventsList" class="events-list">No safety alerts yet.</div>
+      </div>
+    </section>
+
+    <!-- Right Column: Selectable Features -->
+    <aside class="panel panel-right">
+      <div id="servicesHeader" class="panel-header">Selectable Features</div>
+
+      <!-- HUM-01 Human Detection -->
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">HUM-01 · Human Detection</div>
+            <div class="service-desc">Hybrid person_cctv.pt + person_coco.pt (near &amp; far)</div>
+          </div>
+          <label class="switch">
+            <input id="svcHumanEnabled" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="conf-row">
+          <span>Confidence</span>
+          <input id="svcHumanConf" type="range" min="0.15" max="0.90" step="0.05" value="0.35" />
+          <span id="svcHumanConfVal" class="conf-val">0.35</span>
+        </div>
+        <div class="conf-row">
+          <span>Tiled CCTV (distant workers)</span>
+          <label class="switch">
+            <input id="editSliced" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="chip-caption">Zones (none = full frame)</div>
+        <div id="humanZoneChips" class="chip-row"></div>
+      </div>
+
+      <!-- HUM-02 Person Tracking -->
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">HUM-02 · Person Tracking</div>
+            <div class="service-desc">BoT-SORT / ByteTrack persistent IDs &amp; trails</div>
+          </div>
+          <label class="switch">
+            <input id="svcTrackEnabled" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- HUM-04 Man Down Detection -->
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">HUM-04 · Man Down</div>
+            <div class="service-desc">YOLO-Pose lying motionless duration state machine</div>
+          </div>
+          <label class="switch">
+            <input id="svcManDownEnabled" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="conf-row">
+          <span>Motionless (sec)</span>
+          <input id="svcManDownDwell" class="input input-xs" type="number" min="0.5" max="30" step="0.5" value="2.0" />
+        </div>
+      </div>
+
+      <!-- HUM-05 Mobile Phone Usage -->
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">HUM-05 · Mobile Phone Usage</div>
+            <div class="service-desc">Finetuned phone.pt + COCO + prohibited zones</div>
+          </div>
+          <label class="switch">
+            <input id="svcPhoneEnabled" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="conf-row">
+          <span>Confidence</span>
+          <input id="svcPhoneConf" type="range" min="0.15" max="0.90" step="0.05" value="0.32" />
+          <span id="svcPhoneConfVal" class="conf-val">0.32</span>
+        </div>
+        <div class="conf-row">
+          <span>Persist (sec)</span>
+          <input id="svcPhoneDwell" class="input input-xs" type="number" min="0" max="20" step="0.5" value="1.5" />
+        </div>
+        <div class="chip-caption">Prohibited zones (none = full frame)</div>
+        <div id="phoneZoneChips" class="chip-row"></div>
+      </div>
+
+      <!-- Zone Intrusion & Line Crossing -->
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">Zone Intrusion</div>
+            <div class="service-desc">Alert when person dwells inside restricted zone</div>
+          </div>
+          <label class="switch">
+            <input id="svcIntrusionEnabled" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="conf-row">
+          <span>Dwell (sec)</span>
+          <input id="svcIntrusionDwell" class="input input-xs" type="number" min="0" max="60" step="0.5" value="1.0" />
+        </div>
+        <div id="intrusionZoneChips" class="chip-row"></div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">Line Crossing Count</div>
+            <div class="service-desc">Count In / Out across directional line</div>
+          </div>
+          <label class="switch">
+            <input id="svcLineEnabled" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="lineChips" class="chip-row"></div>
+      </div>
+
+      <!-- HUM-03 Fall Detection -->
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">HUM-03 · Fall Detection</div>
+            <div id="fallStatusDesc" class="service-desc">models/fall_down D-FINE detector</div>
+          </div>
+          <label class="switch">
+            <input id="svcFallEnabled" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="conf-row">
+          <span>Confidence</span>
+          <input id="svcFallConf" type="range" min="0.20" max="0.90" step="0.05" value="0.68" />
+          <span id="svcFallConfVal" class="conf-val">0.68</span>
+        </div>
+      </div>
+
+      <!-- Tracker & Geometry -->
+      <div class="service-card">
+        <div class="service-head">
+          <div>
+            <div class="service-title">Tracker &amp; Geometry</div>
+            <div class="service-desc">BoT-SORT / ByteTrack &amp; drawn zones/lines</div>
+          </div>
+        </div>
+        <label class="field-label" for="editTracker">Multi-object tracker</label>
+        <select id="editTracker" class="input">
+          <option value="botsort_cctv.yaml">BoT-SORT CCTV (recommended)</option>
+          <option value="bytetrack_cctv.yaml">ByteTrack CCTV</option>
+          <option value="botsort.yaml">BoT-SORT Default</option>
+          <option value="bytetrack.yaml">ByteTrack Default</option>
+        </select>
+        <div class="chip-caption" style="margin-top:8px;">Click × to remove a zone or line</div>
+        <div id="manageShapesList" class="chip-row"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

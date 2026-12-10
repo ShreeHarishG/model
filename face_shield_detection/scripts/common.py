@@ -9,15 +9,20 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SETTINGS_PATH = PROJECT_ROOT / "config" / "settings.yaml"
-DEFAULT_DATASET_ROOT = (PROJECT_ROOT.parent / "_datasets" / "face_shield").resolve()
+BALANCED_DATASET_ROOT = (PROJECT_ROOT.parent / "_datasets" / "face_shield_balanced").resolve()
+RAW_DATASET_ROOT = (PROJECT_ROOT.parent / "_datasets" / "face_shield").resolve()
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
 def resolve_dataset_root() -> Path:
-    """Resolve the external face-shield dataset directory under _datasets/."""
-    if DEFAULT_DATASET_ROOT.exists():
-        return DEFAULT_DATASET_ROOT
-    raise FileNotFoundError(f"Face shield dataset not found at {DEFAULT_DATASET_ROOT}")
+    """Resolve the active face-shield dataset directory (prefers balanced pos+neg dataset)."""
+    if BALANCED_DATASET_ROOT.exists():
+        return BALANCED_DATASET_ROOT
+    if RAW_DATASET_ROOT.exists():
+        return RAW_DATASET_ROOT
+    raise FileNotFoundError(
+        f"Face shield dataset not found at {BALANCED_DATASET_ROOT} or {RAW_DATASET_ROOT}"
+    )
 
 
 def load_settings(config_path: Optional[Path] = None) -> Dict[str, Any]:
